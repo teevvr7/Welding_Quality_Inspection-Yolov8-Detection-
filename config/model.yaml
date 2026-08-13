@@ -1,0 +1,37 @@
+# Industrial Weld Inspection - Model & Inference Configuration
+model:
+  path: "model/best.pt"
+  alternate_paths:
+    - "models/best.pt"
+    - "best.pt"
+  imgsz: 640
+  conf_threshold: 0.50
+  iou_threshold: 0.45
+  device: "cpu"  # auto, cpu, or 0, 1 for cuda
+  task: "detect"
+  version: "1.0.0"
+  model_name: "YOLOv8 Weld Defect Detector"
+
+classes:
+  mapping:
+    0: "DEFECT"
+    1: "GOOD"
+  descriptions:
+    0: "Defective weld (crack, porosity, slag inclusion, lack of penetration, burn-through)"
+    1: "Good weld (uniform bead, solid penetration, acceptable profile)"
+
+business_rules:
+  # Conservative quality control: if ANY detected weld region contains a defect, mark overall as DEFECT
+  defect_rule: "ANY_DEFECT"  # "ANY_DEFECT" or "MAJORITY" or "WEIGHTED"
+  no_detection_status: "NO_DETECTION"  # Status when no weld bead or defect is found
+
+inference:
+  max_image_dimension: 2560
+  supported_formats:
+    - "image/jpeg"
+    - "image/png"
+    - "image/webp"
+    - "image/bmp"
+  webcam_default_fps: 10
+  webcam_max_fps: 30
+  benchmark_target_latency_ms: 200.0
